@@ -1,0 +1,56 @@
+name: Manual Playwright Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to run the test suite against
+        required: true
+        type: choice
+        options:
+          - DEV
+          - HMG
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playwright-manual-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
+      - name: Validate TypeScript
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Verify selected environment secret
+        env:
+          SELECTED_ENVIRONMENT: ${{ inputs.environment }}
+          SERVEREST_BASE_URL: ${{ secrets[format('SERVEREST_BASE_URL_{0}', inputs.environment)] }}
+        run: |
+          if [ -z "$SERVEREST_BASE_URL" ]; then
+            echo "::error::Configure the SERVEREST_BASE_URL_${SELECTED_ENVIRONMENT} Actions secret before running API tests."
+            exit 1
+          fi
+      - name: Run Playwright tests
+        env:
+          SERVEREST_BASE_URL: ${{ secrets[format('SERVEREST_BASE_URL_{0}', inputs.environment)] }}
+        run: npm test
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-${{ inputs.environment }}
+          path: playwright-report/
+          retention-days: 30
