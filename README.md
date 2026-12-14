@@ -15,7 +15,15 @@ npm ci
 Copy-Item .env.example .env
 ```
 
-Set `SERVEREST_BASE_URL` in `.env` to the approved test environment before running API tests. Do not commit `.env` or use production for tests that create, update, or delete data.
+Set `SERVEREST_BASE_URL` in `.env` to the approved DEV or HMG URL before running API tests. Do not commit `.env` or use production for tests that create, update, or delete data.
+
+For GitHub Actions, configure these repository secrets under **Settings → Secrets and variables → Actions**:
+
+- `SERVEREST_BASE_URL_DEV`
+- `SERVEREST_BASE_URL_HMG`
+- `SERVEREST_BASE_URL_PRD`
+
+Pull requests targeting `develop` always use `SERVEREST_BASE_URL_DEV`. The current suite mutates API data, so do not run it against PRD; the HMG and PRD secrets are reserved for future workflows explicitly designed and approved for those environments.
 
 Install the browsers if running browser projects:
 
@@ -58,6 +66,7 @@ After the workflow is merged into `develop`, the section below is refreshed auto
 - Delete users
 - Persisted lifecycle
 - Contract enforcement
+- Test environments
 - Sources
 
 See [Business Rules](docs/business-rules.md) for operation details.

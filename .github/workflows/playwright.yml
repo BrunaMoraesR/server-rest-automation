@@ -6,6 +6,7 @@ on:
     branches: [ main, master, develop ]
 jobs:
   test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
@@ -21,9 +22,17 @@ jobs:
       run: npm run typecheck
     - name: Lint
       run: npm run lint
+    - name: Verify DEV API secret
+      env:
+        SERVEREST_BASE_URL: ${{ secrets.SERVEREST_BASE_URL_DEV }}
+      run: |
+        if [ -z "$SERVEREST_BASE_URL" ]; then
+          echo "::error::Configure the SERVEREST_BASE_URL_DEV Actions secret before running API tests."
+          exit 1
+        fi
     - name: Run Playwright tests
       env:
-        SERVEREST_BASE_URL: ${{ vars.SERVEREST_BASE_URL }}
+        SERVEREST_BASE_URL: ${{ secrets.SERVEREST_BASE_URL_DEV }}
       run: npm test
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}

@@ -46,6 +46,12 @@ The API lifecycle scenario creates a uniquely named user, retrieves it by ID, up
 
 Each operation is validated against its status/body contract before the response is exposed to the test. An undocumented status or incompatible body is treated as an explicit contract error, not as a successful response.
 
+## Test environments
+
+Local runs use `SERVEREST_BASE_URL` set to an explicitly selected environment URL. GitHub Actions uses separate repository secrets: `SERVEREST_BASE_URL_DEV`, `SERVEREST_BASE_URL_HMG`, and `SERVEREST_BASE_URL_PRD`. Pull requests targeting `develop` must always use the DEV secret.
+
+The current Playwright API suite creates, updates, and deletes data. It must run only against an approved non-production test environment; the PRD secret must not be used by this mutating suite. HMG and PRD credentials are listed for future workflows that are specifically designed and authorized for those targets.
+
 ## Sources
 
 - Local user API interfaces, runtime validators, application use cases, and API/contract tests.

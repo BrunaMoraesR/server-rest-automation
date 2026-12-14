@@ -55,7 +55,8 @@ This is a Playwright and TypeScript automation project. Test discovery starts in
 - Use typed Playwright fixtures and `@playwright/test` assertions.
 - Use POM for browser UI work. Organize REST/API code with DDD layers: domain interfaces/ports and validators, application use cases, and infrastructure adapters.
 - Use Axios for API calls from Node. API tests may use Playwright Test as the runner but must not use a browser, `page`, or Playwright's `request` fixture.
-- Read API service URLs only from environment configuration. For ServeRest, `SERVEREST_BASE_URL` is required; `.env` is local and ignored, `.env.example` is the template, and CI reads the GitHub repository variable of the same name. Never add a hard-coded service URL or fallback.
+- Read API service URLs only from environment configuration. For ServeRest, `SERVEREST_BASE_URL` is required; `.env` is local and ignored, `.env.example` is the template, and CI uses the `SERVEREST_BASE_URL_DEV`, `SERVEREST_BASE_URL_HMG`, and `SERVEREST_BASE_URL_PRD` repository secrets. Pull requests targeting `develop` must always use the DEV secret. Never add a hard-coded service URL or fallback.
+- The current API suite mutates data; never run it against PRD. Use HMG or PRD only in separately scoped workflows approved for those environments.
 - Keep interfaces separate from runtime validators; place reusable response parsing and query formatting in `utils/`.
 - Avoid unnecessary `any`.
 - Do not use `unknown` or `any` as TypeScript types. Derive operation/status-specific API response contracts from Swagger/OpenAPI and validate status/body pairs at runtime; throw explicitly for undocumented or incompatible responses. Public report/assertion helpers must preserve payload types with generics.

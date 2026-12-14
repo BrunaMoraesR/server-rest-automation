@@ -10,6 +10,6 @@ Use fully typed TypeScript and POM for all new browser scenarios. Do not use `un
 
 Organize API code with DDD domain/application/infrastructure layers. Use Axios from Node for API tests; do not use browser fixtures or Playwright's `request` fixture. Keep interfaces and validators separate, and reusable parsing/formatting in `utils/`.
 
-Keep API service URLs in environment configuration, not source code. Require `SERVEREST_BASE_URL`; use ignored `.env` locally, `.env.example` as the template, and the GitHub Actions repository variable in CI.
+Keep API service URLs in environment configuration, not source code. Require `SERVEREST_BASE_URL`; use ignored `.env` locally and `.env.example` as the template. Configure GitHub Actions repository secrets `SERVEREST_BASE_URL_DEV`, `SERVEREST_BASE_URL_HMG`, and `SERVEREST_BASE_URL_PRD`; pull requests targeting `develop` must always use the DEV secret. Do not run the mutating API suite against PRD.
 
 Do not commit, push, merge, or change remote GitHub protection settings unless explicitly requested.

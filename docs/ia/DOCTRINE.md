@@ -113,7 +113,8 @@ Tests already published on GitHub are protected.
 - Load environment configuration from `.env` for local runs; keep `.env` ignored and maintain `.env.example` as the safe template.
 - Configure the ServeRest host only through the required `SERVEREST_BASE_URL` environment variable. Do not hard-code service URLs or silently fall back to a default URL in code.
 - Validate that `SERVEREST_BASE_URL` is present and an absolute HTTP/HTTPS URL before creating the Axios client. Fail with a clear configuration error when invalid or missing.
-- In GitHub Actions, pass the repository variable `SERVEREST_BASE_URL` to the test workflow. Configure that variable in GitHub settings; do not embed the service URL in the workflow.
+- In GitHub Actions, configure repository secrets `SERVEREST_BASE_URL_DEV`, `SERVEREST_BASE_URL_HMG`, and `SERVEREST_BASE_URL_PRD`. Pull requests targeting `develop` must always pass `secrets.SERVEREST_BASE_URL_DEV` as `SERVEREST_BASE_URL`; fail clearly if it is missing. Never embed environment URLs in workflows.
+- The current API suite mutates remote data and must use an approved non-production environment. Do not run it against PRD; HMG or PRD may only be used by a separately scoped workflow approved for that environment.
 - Centralize headers, authentication, timeout, and request error handling in infrastructure configuration.
 - Do not hard-code secrets.
 - Keep assertions in tests unless a response-validation helper is explicitly a domain contract.

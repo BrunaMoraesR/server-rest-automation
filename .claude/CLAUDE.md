@@ -8,6 +8,6 @@ Do not use `unknown` or `any` as TypeScript types. Map Swagger/OpenAPI responses
 
 For APIs, follow the doctrine's DDD layers, use Axios from Node without browser/request fixtures, keep interfaces separate from validators, and place reusable parsing/formatting helpers in `utils/`.
 
-Keep service URLs in environment configuration, never hard-coded in source. Require `SERVEREST_BASE_URL`; load it from local `.env` (ignored), use `.env.example` as the template, and read the GitHub repository variable in CI.
+Keep service URLs in environment configuration, never hard-coded in source. Require `SERVEREST_BASE_URL`; load it from local `.env` (ignored) and use `.env.example` as the template. Configure GitHub Actions repository secrets `SERVEREST_BASE_URL_DEV`, `SERVEREST_BASE_URL_HMG`, and `SERVEREST_BASE_URL_PRD`; pull requests targeting `develop` always use the DEV secret. Never run the mutating API suite against PRD.
 
 Do not commit, push, merge, or change external GitHub settings without explicit authorization.
